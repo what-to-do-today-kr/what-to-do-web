@@ -6,78 +6,69 @@
 
 @layer base {
   :root {
-    /* Warm, calming palette */
-    --background: 30 40% 98%;
-    --foreground: 25 30% 15%;
+    /* Calming Blue/Mint palette for trust and calmness */
+    --background: 0 0% 97%;
+    --foreground: 0 0% 20%;
 
-    --card: 30 30% 96%;
-    --card-foreground: 25 30% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 20%;
 
-    --popover: 30 30% 96%;
-    --popover-foreground: 25 30% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 20%;
 
-    /* Soft coral/peach primary */
-    --primary: 15 70% 65%;
-    --primary-foreground: 30 40% 98%;
+    /* Primary - Soft Cobalt Blue for trust */
+    --primary: 210 70% 55%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Warm sage secondary */
-    --secondary: 45 25% 88%;
-    --secondary-foreground: 25 30% 25%;
+    /* Secondary - Deep Mint for calm action */
+    --secondary: 168 50% 42%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 30 20% 92%;
-    --muted-foreground: 25 15% 50%;
+    --muted: 210 15% 92%;
+    --muted-foreground: 0 0% 45%;
 
-    /* Soft mint accent */
-    --accent: 160 35% 85%;
-    --accent-foreground: 160 40% 25%;
+    /* Accent - Warm coral for energy highlights */
+    --accent: 16 80% 60%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 65% 55%;
-    --destructive-foreground: 30 40% 98%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 30 20% 88%;
-    --input: 30 25% 92%;
-    --ring: 15 70% 65%;
+    --border: 210 15% 88%;
+    --input: 210 15% 94%;
+    --ring: 210 70% 55%;
 
     --radius: 1rem;
 
     /* Chat-specific tokens */
-    --chat-bot: 30 30% 96%;
-    --chat-bot-foreground: 25 30% 15%;
-    --chat-user: 15 70% 65%;
-    --chat-user-foreground: 30 40% 98%;
+    --chat-bot: 210 20% 96%;
+    --chat-bot-foreground: 0 0% 20%;
+    --chat-user: 210 70% 55%;
+    --chat-user-foreground: 0 0% 100%;
 
-    /* Emotion chips */
-    --chip-bored: 45 80% 75%;
-    --chip-anxious: 350 65% 80%;
-    --chip-calm: 160 45% 80%;
-    --chip-happy: 25 85% 75%;
-    --chip-tired: 220 30% 80%;
+    /* Energy level colors - Cold (blue) to Warm (orange) gradient */
+    --energy-1: 220 45% 78%;
+    --energy-2: 200 50% 72%;
+    --energy-3: 168 45% 68%;
+    --energy-4: 45 70% 62%;
+    --energy-5: 25 85% 58%;
 
-    /* Energy levels */
-    --energy-1: 350 50% 75%;
-    --energy-2: 25 60% 75%;
-    --energy-3: 45 70% 75%;
-    --energy-4: 120 45% 75%;
-    --energy-5: 160 55% 70%;
+    /* Mood chips */
+    --chip-bored: 45 55% 75%;
+    --chip-anxious: 350 50% 75%;
+    --chip-calm: 168 40% 75%;
+    --chip-happy: 25 70% 70%;
+    --chip-tired: 220 30% 75%;
 
     /* Goal chips */
-    --goal-achievement: 270 50% 80%;
-    --goal-rest: 200 50% 80%;
-    --goal-fun: 330 60% 80%;
-
-    /* Gradients */
-    --gradient-warm: linear-gradient(135deg, hsl(30 40% 98%) 0%, hsl(30 30% 94%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(30 30% 97%) 0%, hsl(30 25% 94%) 100%);
-    --gradient-primary: linear-gradient(135deg, hsl(15 70% 65%) 0%, hsl(25 75% 60%) 100%);
+    --goal-achievement: 270 40% 78%;
+    --goal-rest: 168 40% 75%;
+    --goal-fun: 25 70% 72%;
 
     /* Shadows */
-    --shadow-soft: 0 4px 20px -4px hsl(25 30% 15% / 0.08);
-    --shadow-card: 0 8px 30px -8px hsl(25 30% 15% / 0.12);
-    --shadow-button: 0 4px 12px -2px hsl(15 70% 65% / 0.3);
-
-    /* Animations */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    --shadow-soft: 0 4px 20px -4px hsl(210 30% 15% / 0.08);
+    --shadow-card: 0 8px 30px -8px hsl(210 30% 15% / 0.12);
+    --shadow-button: 0 4px 14px -2px hsl(210 70% 55% / 0.35);
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -90,62 +81,58 @@
   }
 
   .dark {
-    --background: 25 25% 10%;
-    --foreground: 30 20% 95%;
+    --background: 220 20% 10%;
+    --foreground: 210 15% 95%;
 
-    --card: 25 20% 14%;
-    --card-foreground: 30 20% 95%;
+    --card: 220 18% 14%;
+    --card-foreground: 210 15% 95%;
 
-    --popover: 25 20% 14%;
-    --popover-foreground: 30 20% 95%;
+    --popover: 220 18% 14%;
+    --popover-foreground: 210 15% 95%;
 
-    --primary: 15 65% 60%;
-    --primary-foreground: 25 25% 10%;
+    --primary: 210 65% 52%;
+    --primary-foreground: 220 20% 10%;
 
-    --secondary: 25 15% 20%;
-    --secondary-foreground: 30 20% 90%;
+    --secondary: 168 45% 38%;
+    --secondary-foreground: 220 20% 10%;
 
-    --muted: 25 15% 18%;
-    --muted-foreground: 30 15% 60%;
+    --muted: 220 15% 20%;
+    --muted-foreground: 210 10% 60%;
 
-    --accent: 160 30% 25%;
-    --accent-foreground: 160 35% 85%;
+    --accent: 16 70% 52%;
+    --accent-foreground: 220 20% 10%;
 
-    --destructive: 0 60% 45%;
-    --destructive-foreground: 30 20% 95%;
+    --destructive: 0 55% 45%;
+    --destructive-foreground: 210 15% 95%;
 
-    --border: 25 15% 20%;
-    --input: 25 15% 18%;
-    --ring: 15 65% 60%;
+    --border: 220 15% 22%;
+    --input: 220 15% 18%;
+    --ring: 210 65% 52%;
 
-    --chat-bot: 25 20% 16%;
-    --chat-bot-foreground: 30 20% 95%;
-    --chat-user: 15 65% 55%;
-    --chat-user-foreground: 25 25% 10%;
+    --chat-bot: 220 18% 18%;
+    --chat-bot-foreground: 210 15% 95%;
+    --chat-user: 210 65% 48%;
+    --chat-user-foreground: 220 20% 10%;
 
-    --chip-bored: 45 50% 35%;
-    --chip-anxious: 350 45% 40%;
-    --chip-calm: 160 35% 35%;
-    --chip-happy: 25 55% 40%;
-    --chip-tired: 220 25% 35%;
+    --energy-1: 220 35% 42%;
+    --energy-2: 200 40% 42%;
+    --energy-3: 168 35% 42%;
+    --energy-4: 45 55% 45%;
+    --energy-5: 25 65% 45%;
 
-    --energy-1: 350 40% 40%;
-    --energy-2: 25 50% 40%;
-    --energy-3: 45 55% 40%;
-    --energy-4: 120 35% 40%;
-    --energy-5: 160 40% 38%;
+    --chip-bored: 45 40% 38%;
+    --chip-anxious: 350 35% 42%;
+    --chip-calm: 168 30% 38%;
+    --chip-happy: 25 50% 42%;
+    --chip-tired: 220 22% 38%;
 
-    --goal-achievement: 270 40% 40%;
-    --goal-rest: 200 40% 40%;
-    --goal-fun: 330 45% 40%;
+    --goal-achievement: 270 30% 42%;
+    --goal-rest: 168 30% 40%;
+    --goal-fun: 25 50% 42%;
 
-    --gradient-warm: linear-gradient(135deg, hsl(25 25% 10%) 0%, hsl(25 20% 14%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(25 20% 15%) 0%, hsl(25 18% 12%) 100%);
-    --gradient-primary: linear-gradient(135deg, hsl(15 65% 55%) 0%, hsl(25 70% 50%) 100%);
-
-    --shadow-soft: 0 4px 20px -4px hsl(0 0% 0% / 0.3);
-    --shadow-card: 0 8px 30px -8px hsl(0 0% 0% / 0.4);
-    --shadow-button: 0 4px 12px -2px hsl(15 65% 55% / 0.4);
+    --shadow-soft: 0 4px 20px -4px hsl(0 0% 0% / 0.35);
+    --shadow-card: 0 8px 30px -8px hsl(0 0% 0% / 0.45);
+    --shadow-button: 0 4px 14px -2px hsl(210 65% 50% / 0.4);
 
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
@@ -177,31 +164,12 @@
   .chat-bubble-user {
     @apply bg-chat-user text-chat-user-foreground rounded-2xl rounded-tr-md;
   }
-
-  .animate-fade-in {
-    animation: fadeIn 0.4s ease-out forwards;
-  }
-
-  .animate-slide-up {
-    animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  }
-
-  .animate-bounce-in {
-    animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
-  }
-
-  .animate-pulse-soft {
-    animation: pulseSoft 2s ease-in-out infinite;
-  }
 }
 
+/* Animations */
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes slideUp {
@@ -216,35 +184,61 @@
 }
 
 @keyframes bounceIn {
-  from {
+  0% {
     opacity: 0;
     transform: scale(0.9);
   }
   50% {
     transform: scale(1.02);
   }
-  to {
+  100% {
     opacity: 1;
     transform: scale(1);
   }
 }
 
 @keyframes pulseSoft {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
 }
 
 @keyframes typing {
-  0%, 60%, 100% {
-    transform: translateY(0);
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-5px); }
+}
+
+@keyframes checkmark {
+  0% { 
+    opacity: 0;
+    transform: scale(0);
   }
-  30% {
-    transform: translateY(-4px);
+  50% {
+    transform: scale(1.2);
   }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-bounce-in {
+  animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+.animate-pulse-soft {
+  animation: pulseSoft 2s ease-in-out infinite;
+}
+
+.animate-checkmark {
+  animation: checkmark 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
 }
 
 .typing-dot {
@@ -257,4 +251,22 @@
 
 .typing-dot:nth-child(3) {
   animation-delay: 0.4s;
+}
+
+/* Progress bar smooth transition */
+.progress-fill {
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Chip hover/active states */
+.chip-interactive {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.chip-interactive:hover {
+  transform: translateY(-2px);
+}
+
+.chip-interactive:active {
+  transform: scale(0.96);
 }

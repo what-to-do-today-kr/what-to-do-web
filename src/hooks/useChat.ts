@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { Message, ConversationStep, UserInputs, QuickReplyOption, ActivityRecommendation, MoodType, GoalType } from '@/types/chat';
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
@@ -25,21 +25,70 @@ const GOAL_OPTIONS: QuickReplyOption[] = [
   { id: 'g3', label: '재미있는 강한 자극', value: 'fun' },
 ];
 
-const CONFIRMATION_OPTIONS: QuickReplyOption[] = [
-  { id: 'c1', label: '네, 맞아요!', value: 'confirm' },
-  { id: 'c2', label: '수정할게요', value: 'edit' },
-];
+const energyLabels: Record<number, string> = {
+  1: '매우 지침',
+  2: '조금 지침',
+  3: '보통',
+  4: '활발',
+  5: '매우 활발',
+};
 
-const BOT_MESSAGES: Record<ConversationStep, string> = {
-  greeting: '안녕하세요! 저는 당신의 여가 시간을 도와드릴 심리 기반 활동 큐레이터예요 🌟\n\n오늘 자유 시간에 뭘 해야 할지 고민되시나요? 몇 가지 질문에 답해주시면, 딱 맞는 활동 3가지를 추천해 드릴게요!',
-  energy: '첫 번째 질문이에요 💪\n\n지금 활동에 투자할 수 있는 **신체적/정신적 에너지**는 어느 정도인가요?',
-  'time-environment': '좋아요! 두 번째 질문입니다 ⏰\n\n가지고 계신 **자유 시간**과 **현재 계신 곳(환경)**을 알려주세요.\n\n예: "2시간, 집" 또는 "30분, 카페"',
-  mood: '알겠어요! 세 번째 질문이에요 🎭\n\n지금의 **지배적인 기분**은 무엇인가요? 가장 가까운 것을 선택해 주세요.',
-  goal: '거의 다 왔어요! 네 번째 질문입니다 🎯\n\n오늘 활동을 통해 얻고 싶은 **만족감의 종류**는 무엇인가요? (1~2가지 선택 가능)',
-  constraints: '마지막 질문이에요! 🎉\n\n오늘 활동에 소비할 수 있는 **예산**과 **함께 할 사람 유무**를 알려주세요.\n\n예: "1만 원 미만, 혼자" 또는 "3만 원, 친구랑"',
-  confirmation: '입력하신 정보를 확인해주세요!',
-  loading: '잠시만 기다려주세요... 당신에게 딱 맞는 활동을 찾고 있어요! ✨',
-  results: '당신의 상태에 맞춘 활동 3가지를 추천드려요! 🎁',
+const moodLabels: Record<string, string> = {
+  bored: '심심하고 지루한',
+  anxious: '불안하고 초조한',
+  calm: '편안하고 차분한',
+  happy: '행복하고 기쁜',
+  tired: '피곤하고 무기력한',
+};
+
+const goalLabels: Record<string, string> = {
+  achievement: '성취감/숙달',
+  rest: '단순 휴식/재충전',
+  fun: '재미있는 강한 자극',
+};
+
+// Dynamic messages based on user inputs - Context awareness
+const getBotMessage = (step: ConversationStep, inputs: UserInputs): string => {
+  switch (step) {
+    case 'greeting':
+      return '안녕하세요! 저는 당신의 여가 시간을 도와드릴 심리 기반 활동 큐레이터예요 🌟\n\n오늘 자유 시간에 뭘 해야 할지 고민되시나요?\n\n**딱 5가지 질문**에만 답해주시면, 꼭 맞는 **활동 3가지**를 추천해드릴게요!';
+    
+    case 'energy':
+      return '첫 번째 질문이에요 💪\n\n지금 활동에 투자할 수 있는 **신체적/정신적 에너지**는 어느 정도인가요?';
+    
+    case 'time-environment':
+      const energyLevel = inputs.energyLevel || 3;
+      const energyText = energyLabels[energyLevel];
+      const energyComment = energyLevel <= 2 
+        ? '정신적 자원을 아껴야겠네요.' 
+        : energyLevel >= 4 
+          ? '에너지가 충분하시네요!' 
+          : '적당한 에너지 수준이네요.';
+      return `에너지 **${energyLevel}점(${energyText})**이시군요. ${energyComment}\n\n두 번째 질문입니다 ⏰\n활동에 투자할 수 있는 **시간**과 **현재 환경**을 알려주세요.`;
+    
+    case 'mood':
+      return `좋아요! "${inputs.timeEnvironment}"로 확인했어요.\n\n세 번째 질문이에요 🎭\n지금의 **지배적인 기분**은 무엇인가요?`;
+    
+    case 'goal':
+      const moodText = inputs.currentMood ? moodLabels[inputs.currentMood] : '';
+      return `${moodText} 기분이시군요.\n\n거의 다 왔어요! 네 번째 질문입니다 🎯\n오늘 활동을 통해 얻고 싶은 **만족감의 종류**는 무엇인가요?\n(1~2가지 선택 가능)`;
+    
+    case 'constraints':
+      const goalsText = inputs.activityGoal.map(g => goalLabels[g]).join(', ');
+      return `**${goalsText}**을(를) 원하시는군요!\n\n마지막 질문이에요! 🎉\n오늘 활동에 소비할 수 있는 **예산**과 **함께할 사람**을 알려주세요.`;
+    
+    case 'confirmation':
+      return '입력하신 정보를 확인해주세요!';
+    
+    case 'loading':
+      return '잠시만 기다려주세요... 당신에게 딱 맞는 활동을 찾고 있어요! ✨';
+    
+    case 'results':
+      return '당신의 상태에 맞춘 활동 3가지를 추천드려요! 🎁';
+    
+    default:
+      return '';
+  }
 };
 
 // Mock recommendations for demo
@@ -117,29 +166,31 @@ const getMockRecommendations = (inputs: UserInputs): ActivityRecommendation[] =>
   return recommendations;
 };
 
+const initialInputs: UserInputs = {
+  energyLevel: null,
+  timeEnvironment: null,
+  currentMood: null,
+  activityGoal: [],
+  constraints: null,
+};
+
 export function useChat() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: generateId(),
       role: 'bot',
-      content: BOT_MESSAGES.greeting,
+      content: getBotMessage('greeting', initialInputs),
       timestamp: new Date(),
     },
     {
       id: generateId(),
       role: 'bot',
-      content: BOT_MESSAGES.energy,
+      content: getBotMessage('energy', initialInputs),
       timestamp: new Date(),
     }
   ]);
   const [currentStep, setCurrentStep] = useState<ConversationStep>('energy');
-  const [userInputs, setUserInputs] = useState<UserInputs>({
-    energyLevel: null,
-    timeEnvironment: null,
-    currentMood: null,
-    activityGoal: [],
-    constraints: null,
-  });
+  const [userInputs, setUserInputs] = useState<UserInputs>(initialInputs);
   const [isTyping, setIsTyping] = useState(false);
   const [recommendations, setRecommendations] = useState<ActivityRecommendation[]>([]);
   const [selectedGoals, setSelectedGoals] = useState<GoalType[]>([]);
@@ -154,7 +205,7 @@ export function useChat() {
     }, 100);
   }, []);
 
-  const addBotMessage = useCallback((step: ConversationStep) => {
+  const addBotMessage = useCallback((step: ConversationStep, inputs: UserInputs) => {
     setIsTyping(true);
     setTimeout(() => {
       setMessages((prev) => [
@@ -162,7 +213,7 @@ export function useChat() {
         {
           id: generateId(),
           role: 'bot',
-          content: BOT_MESSAGES[step],
+          content: getBotMessage(step, inputs),
           timestamp: new Date(),
         },
       ]);
@@ -188,22 +239,25 @@ export function useChat() {
   const handleEnergySelect = useCallback((option: QuickReplyOption) => {
     const value = option.value as number;
     addUserMessage(option.label);
-    setUserInputs((prev) => ({ ...prev, energyLevel: value }));
-    setTimeout(() => addBotMessage('time-environment'), 500);
-  }, [addUserMessage, addBotMessage]);
+    const newInputs = { ...userInputs, energyLevel: value };
+    setUserInputs(newInputs);
+    setTimeout(() => addBotMessage('time-environment', newInputs), 500);
+  }, [addUserMessage, addBotMessage, userInputs]);
 
   const handleTimeEnvironmentSubmit = useCallback((value: string) => {
     addUserMessage(value);
-    setUserInputs((prev) => ({ ...prev, timeEnvironment: value }));
-    setTimeout(() => addBotMessage('mood'), 500);
-  }, [addUserMessage, addBotMessage]);
+    const newInputs = { ...userInputs, timeEnvironment: value };
+    setUserInputs(newInputs);
+    setTimeout(() => addBotMessage('mood', newInputs), 500);
+  }, [addUserMessage, addBotMessage, userInputs]);
 
   const handleMoodSelect = useCallback((option: QuickReplyOption) => {
     const value = option.value as MoodType;
     addUserMessage(option.label);
-    setUserInputs((prev) => ({ ...prev, currentMood: value }));
-    setTimeout(() => addBotMessage('goal'), 500);
-  }, [addUserMessage, addBotMessage]);
+    const newInputs = { ...userInputs, currentMood: value };
+    setUserInputs(newInputs);
+    setTimeout(() => addBotMessage('goal', newInputs), 500);
+  }, [addUserMessage, addBotMessage, userInputs]);
 
   const handleGoalSelect = useCallback((option: QuickReplyOption) => {
     const value = option.value as GoalType;
@@ -222,25 +276,26 @@ export function useChat() {
     if (selectedGoals.length === 0) return;
     const labels = selectedGoals.map((g) => GOAL_OPTIONS.find((o) => o.value === g)?.label).join(', ');
     addUserMessage(labels);
-    setUserInputs((prev) => ({ ...prev, activityGoal: selectedGoals }));
-    setTimeout(() => addBotMessage('constraints'), 500);
-  }, [selectedGoals, addUserMessage, addBotMessage]);
+    const newInputs = { ...userInputs, activityGoal: selectedGoals };
+    setUserInputs(newInputs);
+    setTimeout(() => addBotMessage('constraints', newInputs), 500);
+  }, [selectedGoals, addUserMessage, addBotMessage, userInputs]);
 
   const handleConstraintsSubmit = useCallback((value: string) => {
     addUserMessage(value);
-    setUserInputs((prev) => ({ ...prev, constraints: value }));
+    const newInputs = { ...userInputs, constraints: value };
+    setUserInputs(newInputs);
     setTimeout(() => {
       setCurrentStep('confirmation');
       scrollToBottom();
     }, 500);
-  }, [addUserMessage, scrollToBottom]);
+  }, [addUserMessage, scrollToBottom, userInputs]);
 
   const handleConfirm = useCallback(() => {
     addUserMessage('네, 맞아요!');
     setCurrentStep('loading');
     scrollToBottom();
     
-    // Simulate AI processing
     setTimeout(() => {
       const recs = getMockRecommendations(userInputs);
       setRecommendations(recs);
@@ -250,7 +305,7 @@ export function useChat() {
         {
           id: generateId(),
           role: 'bot',
-          content: BOT_MESSAGES.results,
+          content: getBotMessage('results', userInputs),
           timestamp: new Date(),
         },
       ]);
@@ -260,58 +315,33 @@ export function useChat() {
 
   const handleEdit = useCallback(() => {
     addUserMessage('수정할게요');
+    const emptyInputs = { ...initialInputs };
     setSelectedGoals([]);
-    setUserInputs({
-      energyLevel: null,
-      timeEnvironment: null,
-      currentMood: null,
-      activityGoal: [],
-      constraints: null,
-    });
-    setTimeout(() => addBotMessage('energy'), 500);
+    setUserInputs(emptyInputs);
+    setTimeout(() => addBotMessage('energy', emptyInputs), 500);
   }, [addUserMessage, addBotMessage]);
 
   const resetChat = useCallback(() => {
-    setMessages([]);
-    setCurrentStep('greeting');
-    setUserInputs({
-      energyLevel: null,
-      timeEnvironment: null,
-      currentMood: null,
-      activityGoal: [],
-      constraints: null,
-    });
-    setRecommendations([]);
-    setSelectedGoals([]);
-    
-    // Reinitialize the chat
-    setIsTyping(true);
-    setTimeout(() => {
-      setMessages([{
+    const emptyInputs = { ...initialInputs };
+    setMessages([
+      {
         id: generateId(),
         role: 'bot',
-        content: BOT_MESSAGES.greeting,
+        content: getBotMessage('greeting', emptyInputs),
         timestamp: new Date(),
-      }]);
-      setIsTyping(false);
-      setCurrentStep('greeting');
-      
-      setTimeout(() => {
-        setIsTyping(true);
-        setTimeout(() => {
-          setMessages(prev => [...prev, {
-            id: generateId(),
-            role: 'bot',
-            content: BOT_MESSAGES.energy,
-            timestamp: new Date(),
-          }]);
-          setIsTyping(false);
-          setCurrentStep('energy');
-        }, 800);
-      }, 1500);
-    }, 800);
+      },
+      {
+        id: generateId(),
+        role: 'bot',
+        content: getBotMessage('energy', emptyInputs),
+        timestamp: new Date(),
+      }
+    ]);
+    setCurrentStep('energy');
+    setUserInputs(emptyInputs);
+    setRecommendations([]);
+    setSelectedGoals([]);
   }, []);
-
 
   return {
     messages,

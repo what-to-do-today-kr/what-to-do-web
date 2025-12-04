@@ -18,12 +18,12 @@ export function RecommendationCard({ recommendation, index }: RecommendationCard
       style={{ animationDelay: `${index * 150}ms` }}
     >
       <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-2xl flex-shrink-0">
+        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center text-2xl flex-shrink-0">
           {recommendation.icon}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-1 rounded-full">
+            <span className="text-xs font-bold text-primary-foreground bg-primary px-2.5 py-1 rounded-full">
               #{index + 1}
             </span>
             <h3 className="font-bold text-foreground truncate">{recommendation.name}</h3>
@@ -31,7 +31,7 @@ export function RecommendationCard({ recommendation, index }: RecommendationCard
           <p className="text-sm text-muted-foreground leading-relaxed mb-3">
             {recommendation.reason}
           </p>
-          <div className="flex items-center gap-1 text-sm text-primary font-medium">
+          <div className="flex items-center gap-1.5 text-sm text-secondary font-semibold">
             <Clock className="w-4 h-4" />
             <span>{recommendation.duration}</span>
           </div>
