@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 import { QuickReplyOption } from '@/types/chat';
-import { Battery, BatteryLow, BatteryMedium, BatteryFull, Zap } from 'lucide-react';
+import { Moon, CloudMoon, Sun, Sunrise, Zap } from 'lucide-react';
 
 interface QuickReplyButtonsProps {
   options: QuickReplyOption[];
@@ -10,7 +10,8 @@ interface QuickReplyButtonsProps {
   selectedValues?: (string | number)[];
 }
 
-const energyIcons = [BatteryLow, BatteryLow, BatteryMedium, BatteryFull, Zap];
+// Energy icons from low to high
+const energyIcons = [Moon, CloudMoon, Sun, Sunrise, Zap];
 
 const moodEmojis: Record<string, string> = {
   bored: '😐',
@@ -33,44 +34,68 @@ export function QuickReplyButtons({
   multiSelect = false,
   selectedValues = [],
 }: QuickReplyButtonsProps) {
-  const getButtonStyle = (option: QuickReplyOption) => {
+  const getButtonStyle = (option: QuickReplyOption, index: number) => {
     const isSelected = selectedValues.includes(option.value);
+    const baseClasses = 'flex items-center gap-2 px-4 py-3 rounded-2xl border-2 chip-interactive';
     
     if (type === 'energy') {
       const level = option.value as number;
+      // Energy colors: cold (blue) → neutral (mint) → warm (orange)
+      const energyColors = [
+        'bg-energy-1 border-energy-1',
+        'bg-energy-2 border-energy-2', 
+        'bg-energy-3 border-energy-3',
+        'bg-energy-4 border-energy-4',
+        'bg-energy-5 border-energy-5',
+      ];
+      
       return cn(
-        'flex items-center gap-2 px-4 py-3 rounded-2xl border-2 transition-all duration-200',
+        baseClasses,
         isSelected
-          ? `bg-energy-${level} border-energy-${level} shadow-button scale-[1.02]`
-          : 'bg-card border-border hover:border-primary/30 hover:shadow-soft'
+          ? `${energyColors[level - 1]} text-foreground shadow-button scale-[1.02]`
+          : 'bg-card border-border hover:border-primary/40 hover:shadow-soft'
       );
     }
 
     if (type === 'mood') {
       const mood = option.value as string;
+      const moodColors: Record<string, string> = {
+        bored: 'bg-chip-bored border-chip-bored',
+        anxious: 'bg-chip-anxious border-chip-anxious',
+        calm: 'bg-chip-calm border-chip-calm',
+        happy: 'bg-chip-happy border-chip-happy',
+        tired: 'bg-chip-tired border-chip-tired',
+      };
+      
       return cn(
-        'flex items-center gap-2 px-4 py-3 rounded-2xl border-2 transition-all duration-200',
+        baseClasses,
         isSelected
-          ? `bg-chip-${mood} border-chip-${mood} shadow-button scale-[1.02]`
-          : 'bg-card border-border hover:border-primary/30 hover:shadow-soft'
+          ? `${moodColors[mood]} text-foreground shadow-button scale-[1.02]`
+          : 'bg-card border-border hover:border-primary/40 hover:shadow-soft'
       );
     }
 
     if (type === 'goal') {
       const goal = option.value as string;
+      const goalColors: Record<string, string> = {
+        achievement: 'bg-goal-achievement border-goal-achievement',
+        rest: 'bg-goal-rest border-goal-rest',
+        fun: 'bg-goal-fun border-goal-fun',
+      };
+      
       return cn(
-        'flex items-center gap-2 px-4 py-3 rounded-2xl border-2 transition-all duration-200',
+        baseClasses,
         isSelected
-          ? `bg-goal-${goal} border-goal-${goal} shadow-button scale-[1.02]`
-          : 'bg-card border-border hover:border-primary/30 hover:shadow-soft'
+          ? `${goalColors[goal]} text-foreground shadow-button scale-[1.02]`
+          : 'bg-card border-border hover:border-primary/40 hover:shadow-soft'
       );
     }
 
     return cn(
-      'px-4 py-3 rounded-2xl border-2 transition-all duration-200',
+      baseClasses,
       isSelected
         ? 'bg-primary border-primary text-primary-foreground shadow-button scale-[1.02]'
-        : 'bg-card border-border hover:border-primary/30 hover:shadow-soft'
+        : 'bg-card border-border hover:border-primary/40 hover:shadow-soft'
     );
   };
 
@@ -83,8 +108,8 @@ export function QuickReplyButtons({
           <button
             key={option.id}
             onClick={() => onSelect(option)}
-            className={getButtonStyle(option)}
-            style={{ animationDelay: `${index * 50}ms` }}
+            className={getButtonStyle(option, index)}
+            style={{ animationDelay: `${index * 60}ms` }}
           >
             {type === 'energy' && EnergyIcon && (
               <EnergyIcon className="w-5 h-5" />
@@ -95,7 +120,7 @@ export function QuickReplyButtons({
             {type === 'goal' && (
               <span className="text-lg">{goalEmojis[option.value as string]}</span>
             )}
-            <span className="font-medium">{option.label}</span>
+            <span className="font-medium text-sm">{option.label}</span>
           </button>
         );
       })}
