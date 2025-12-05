@@ -50,8 +50,17 @@ const Index = () => {
       case 'time-environment':
         return (
           <TextInput
-            placeholder="예: 2시간, 집 / 30분, 카페"
+            placeholder="시간과 장소를 입력해주세요"
             onSubmit={handleTimeEnvironmentSubmit}
+            helperChips={[
+              { label: '🏠 집', value: '집' },
+              { label: '☕ 카페', value: '카페' },
+              { label: '🏢 회사', value: '회사' },
+              { label: '🌳 야외', value: '야외' },
+              { label: '30분', value: '30분' },
+              { label: '1시간', value: '1시간' },
+              { label: '2시간', value: '2시간' },
+            ]}
           />
         );
 
@@ -88,8 +97,16 @@ const Index = () => {
       case 'constraints':
         return (
           <TextInput
-            placeholder="예: 1만 원 미만, 혼자 / 3만 원, 친구랑"
+            placeholder="예산과 함께할 사람을 입력해주세요"
             onSubmit={handleConstraintsSubmit}
+            helperChips={[
+              { label: '👤 혼자', value: '혼자' },
+              { label: '👥 친구랑', value: '친구랑' },
+              { label: '👨‍👩‍👧 가족과', value: '가족과' },
+              { label: '💸 무료', value: '무료' },
+              { label: '💰 1만원 미만', value: '1만원 미만' },
+              { label: '💳 3만원 이하', value: '3만원 이하' },
+            ]}
           />
         );
 
