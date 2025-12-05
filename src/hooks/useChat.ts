@@ -1,5 +1,9 @@
 import { useState, useCallback, useRef } from 'react';
-import { Message, ConversationStep, UserInputs, QuickReplyOption, ActivityRecommendation, MoodType, GoalType } from '@/types/chat';
+import { 
+  Message, ConversationStep, UserInputs, QuickReplyOption, 
+  ActivityRecommendation, MoodType, GoalType, 
+  TimeType, EnvironmentType, BudgetType, CompanionType 
+} from '@/types/chat';
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
 
@@ -20,9 +24,39 @@ const MOOD_OPTIONS: QuickReplyOption[] = [
 ];
 
 const GOAL_OPTIONS: QuickReplyOption[] = [
-  { id: 'g1', label: '성취감/숙달', value: 'achievement' },
-  { id: 'g2', label: '단순 휴식/재충전', value: 'rest' },
-  { id: 'g3', label: '재미있는 강한 자극', value: 'fun' },
+  { id: 'g1', label: '🏆 성취감/숙달', value: 'achievement' },
+  { id: 'g2', label: '🛋️ 단순 휴식/재충전', value: 'rest' },
+  { id: 'g3', label: '🎉 재미/강한 자극', value: 'fun' },
+  { id: 'g4', label: '👥 사회적 연결', value: 'social' },
+  { id: 'g5', label: '📚 새로운 배움', value: 'learning' },
+];
+
+const TIME_OPTIONS: QuickReplyOption[] = [
+  { id: 't1', label: '⏱️ 30분', value: '30min' },
+  { id: 't2', label: '🕐 1시간', value: '1hour' },
+  { id: 't3', label: '🕑 2시간', value: '2hours' },
+  { id: 't4', label: '🕒 3시간 이상', value: '3hours-plus' },
+];
+
+const ENVIRONMENT_OPTIONS: QuickReplyOption[] = [
+  { id: 'env1', label: '🏠 집', value: 'home' },
+  { id: 'env2', label: '☕ 카페', value: 'cafe' },
+  { id: 'env3', label: '🏢 회사/사무실', value: 'office' },
+  { id: 'env4', label: '🌳 야외', value: 'outdoor' },
+];
+
+const BUDGET_OPTIONS: QuickReplyOption[] = [
+  { id: 'b1', label: '💸 무료', value: 'free' },
+  { id: 'b2', label: '💰 1만원 미만', value: 'under-10k' },
+  { id: 'b3', label: '💳 3만원 이하', value: 'under-30k' },
+  { id: 'b4', label: '💎 3만원 이상', value: 'over-30k' },
+];
+
+const COMPANION_OPTIONS: QuickReplyOption[] = [
+  { id: 'c1', label: '👤 혼자', value: 'alone' },
+  { id: 'c2', label: '👥 친구와', value: 'friend' },
+  { id: 'c3', label: '👨‍👩‍👧 가족과', value: 'family' },
+  { id: 'c4', label: '💑 연인과', value: 'partner' },
 ];
 
 const energyLabels: Record<number, string> = {
@@ -44,7 +78,37 @@ const moodLabels: Record<string, string> = {
 const goalLabels: Record<string, string> = {
   achievement: '성취감/숙달',
   rest: '단순 휴식/재충전',
-  fun: '재미있는 강한 자극',
+  fun: '재미/강한 자극',
+  social: '사회적 연결',
+  learning: '새로운 배움',
+};
+
+const timeLabels: Record<string, string> = {
+  '30min': '30분',
+  '1hour': '1시간',
+  '2hours': '2시간',
+  '3hours-plus': '3시간 이상',
+};
+
+const environmentLabels: Record<string, string> = {
+  home: '집',
+  cafe: '카페',
+  office: '회사/사무실',
+  outdoor: '야외',
+};
+
+const budgetLabels: Record<string, string> = {
+  free: '무료',
+  'under-10k': '1만원 미만',
+  'under-30k': '3만원 이하',
+  'over-30k': '3만원 이상',
+};
+
+const companionLabels: Record<string, string> = {
+  alone: '혼자',
+  friend: '친구와',
+  family: '가족과',
+  partner: '연인과',
 };
 
 // Dynamic messages based on user inputs - Context awareness
@@ -64,18 +128,20 @@ const getBotMessage = (step: ConversationStep, inputs: UserInputs): string => {
         : energyLevel >= 4 
           ? '에너지가 충분하시네요!' 
           : '적당한 에너지 수준이네요.';
-      return `에너지 **${energyLevel}점(${energyText})**이시군요. ${energyComment}\n\n두 번째 질문입니다 ⏰\n활동에 투자할 수 있는 **시간**과 **현재 환경**을 알려주세요.`;
+      return `에너지 **${energyLevel}점(${energyText})**이시군요. ${energyComment}\n\n두 번째 질문입니다 ⏰\n활동에 투자할 수 있는 **시간**과 **현재 환경**을 각각 선택해주세요.`;
     
     case 'mood':
-      return `좋아요! "${inputs.timeEnvironment}"로 확인했어요.\n\n세 번째 질문이에요 🎭\n지금의 **지배적인 기분**은 무엇인가요?`;
+      const timeText = inputs.timeEnvironment ? timeLabels[inputs.timeEnvironment.time] : '';
+      const envText = inputs.timeEnvironment ? environmentLabels[inputs.timeEnvironment.environment] : '';
+      return `**${timeText}**, **${envText}**에서 활동하시는군요!\n\n세 번째 질문이에요 🎭\n지금의 **지배적인 기분**은 무엇인가요?`;
     
     case 'goal':
       const moodText = inputs.currentMood ? moodLabels[inputs.currentMood] : '';
-      return `${moodText} 기분이시군요.\n\n거의 다 왔어요! 네 번째 질문입니다 🎯\n오늘 활동을 통해 얻고 싶은 **만족감의 종류**는 무엇인가요?\n(1~2가지 선택 가능)`;
+      return `${moodText} 기분이시군요.\n\n거의 다 왔어요! 네 번째 질문입니다 🎯\n오늘 활동을 통해 얻고 싶은 **만족감의 종류**를 하나 선택해주세요.`;
     
     case 'constraints':
-      const goalsText = inputs.activityGoal.map(g => goalLabels[g]).join(', ');
-      return `**${goalsText}**을(를) 원하시는군요!\n\n마지막 질문이에요! 🎉\n오늘 활동에 소비할 수 있는 **예산**과 **함께할 사람**을 알려주세요.`;
+      const goalText = inputs.activityGoal ? goalLabels[inputs.activityGoal] : '';
+      return `**${goalText}**을(를) 원하시는군요!\n\n마지막 질문이에요! 🎉\n오늘 활동의 **예산**과 **함께할 사람**을 각각 선택해주세요.`;
     
     case 'confirmation':
       return '입력하신 정보를 확인해주세요!';
@@ -99,14 +165,14 @@ const getMockRecommendations = (inputs: UserInputs): ActivityRecommendation[] =>
     recommendations.push({
       id: 1,
       name: '음악과 함께 15분 명상',
-      reason: `낮은 에너지(${inputs.energyLevel}점)와 ${inputs.activityGoal.includes('rest') ? '휴식' : '재충전'} 목표에 적합해요. ${inputs.currentMood === 'bored' ? '심심함을 차분함으로 전환하는 데 도움이 돼요.' : '마음을 가라앉히는 데 좋아요.'}`,
+      reason: `낮은 에너지(${inputs.energyLevel}점)와 ${inputs.activityGoal === 'rest' ? '휴식' : '재충전'} 목표에 적합해요. ${inputs.currentMood === 'bored' ? '심심함을 차분함으로 전환하는 데 도움이 돼요.' : '마음을 가라앉히는 데 좋아요.'}`,
       duration: '15분',
       icon: '🧘',
     });
     recommendations.push({
       id: 2,
       name: '따뜻한 차 마시며 창밖 보기',
-      reason: `${inputs.timeEnvironment?.includes('집') ? '집에서' : '실내에서'} 에너지를 고갈시키지 않는 최저 노력 활동이에요.`,
+      reason: `${inputs.timeEnvironment?.environment === 'home' ? '집에서' : '실내에서'} 에너지를 고갈시키지 않는 최저 노력 활동이에요.`,
       duration: '20분',
       icon: '🍵',
     });
@@ -121,14 +187,14 @@ const getMockRecommendations = (inputs: UserInputs): ActivityRecommendation[] =>
     recommendations.push({
       id: 1,
       name: '30분 홈트레이닝',
-      reason: `높은 에너지(${inputs.energyLevel}점)를 활용해 ${inputs.activityGoal.includes('achievement') ? '성취감을 느낄 수 있는' : '건강한'} 활동이에요.`,
+      reason: `높은 에너지(${inputs.energyLevel}점)를 활용해 ${inputs.activityGoal === 'achievement' ? '성취감을 느낄 수 있는' : '건강한'} 활동이에요.`,
       duration: '30분',
       icon: '💪',
     });
     recommendations.push({
       id: 2,
       name: '새로운 레시피 요리하기',
-      reason: inputs.activityGoal.includes('fun') ? '재미있는 도전으로 맛있는 결과물도 얻을 수 있어요!' : '집중력을 발휘하며 만족스러운 결과를 얻을 수 있어요.',
+      reason: inputs.activityGoal === 'fun' ? '재미있는 도전으로 맛있는 결과물도 얻을 수 있어요!' : '집중력을 발휘하며 만족스러운 결과를 얻을 수 있어요.',
       duration: '1시간',
       icon: '👨‍🍳',
     });
@@ -150,7 +216,7 @@ const getMockRecommendations = (inputs: UserInputs): ActivityRecommendation[] =>
     recommendations.push({
       id: 2,
       name: '좋아하는 음악 들으며 정리하기',
-      reason: inputs.activityGoal.includes('achievement') ? '작은 성취감을 느끼면서 환경도 정돈할 수 있어요.' : '가벼운 활동으로 기분 전환이 돼요.',
+      reason: inputs.activityGoal === 'achievement' ? '작은 성취감을 느끼면서 환경도 정돈할 수 있어요.' : '가벼운 활동으로 기분 전환이 돼요.',
       duration: '30분',
       icon: '🎵',
     });
@@ -170,7 +236,7 @@ const initialInputs: UserInputs = {
   energyLevel: null,
   timeEnvironment: null,
   currentMood: null,
-  activityGoal: [],
+  activityGoal: null,
   constraints: null,
 };
 
@@ -193,7 +259,6 @@ export function useChat() {
   const [userInputs, setUserInputs] = useState<UserInputs>(initialInputs);
   const [isTyping, setIsTyping] = useState(false);
   const [recommendations, setRecommendations] = useState<ActivityRecommendation[]>([]);
-  const [selectedGoals, setSelectedGoals] = useState<GoalType[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = useCallback(() => {
@@ -244,9 +309,17 @@ export function useChat() {
     setTimeout(() => addBotMessage('time-environment', newInputs), 500);
   }, [addUserMessage, addBotMessage, userInputs]);
 
-  const handleTimeEnvironmentSubmit = useCallback((value: string) => {
-    addUserMessage(value);
-    const newInputs = { ...userInputs, timeEnvironment: value };
+  const handleTimeEnvironmentSubmit = useCallback((time: string, environment: string) => {
+    const timeText = timeLabels[time];
+    const envText = environmentLabels[environment];
+    addUserMessage(`${timeText}, ${envText}`);
+    const newInputs = { 
+      ...userInputs, 
+      timeEnvironment: { 
+        time: time as TimeType, 
+        environment: environment as EnvironmentType 
+      } 
+    };
     setUserInputs(newInputs);
     setTimeout(() => addBotMessage('mood', newInputs), 500);
   }, [addUserMessage, addBotMessage, userInputs]);
@@ -261,29 +334,24 @@ export function useChat() {
 
   const handleGoalSelect = useCallback((option: QuickReplyOption) => {
     const value = option.value as GoalType;
-    setSelectedGoals((prev) => {
-      if (prev.includes(value)) {
-        return prev.filter((g) => g !== value);
-      }
-      if (prev.length >= 2) {
-        return [...prev.slice(1), value];
-      }
-      return [...prev, value];
-    });
-  }, []);
-
-  const handleGoalConfirm = useCallback(() => {
-    if (selectedGoals.length === 0) return;
-    const labels = selectedGoals.map((g) => GOAL_OPTIONS.find((o) => o.value === g)?.label).join(', ');
-    addUserMessage(labels);
-    const newInputs = { ...userInputs, activityGoal: selectedGoals };
+    const label = GOAL_OPTIONS.find((o) => o.value === value)?.label || '';
+    addUserMessage(label);
+    const newInputs = { ...userInputs, activityGoal: value };
     setUserInputs(newInputs);
     setTimeout(() => addBotMessage('constraints', newInputs), 500);
-  }, [selectedGoals, addUserMessage, addBotMessage, userInputs]);
+  }, [addUserMessage, addBotMessage, userInputs]);
 
-  const handleConstraintsSubmit = useCallback((value: string) => {
-    addUserMessage(value);
-    const newInputs = { ...userInputs, constraints: value };
+  const handleConstraintsSubmit = useCallback((budget: string, companion: string) => {
+    const budgetText = budgetLabels[budget];
+    const companionText = companionLabels[companion];
+    addUserMessage(`${budgetText}, ${companionText}`);
+    const newInputs = { 
+      ...userInputs, 
+      constraints: { 
+        budget: budget as BudgetType, 
+        companion: companion as CompanionType 
+      } 
+    };
     setUserInputs(newInputs);
     setTimeout(() => {
       setCurrentStep('confirmation');
@@ -316,7 +384,6 @@ export function useChat() {
   const handleEdit = useCallback(() => {
     addUserMessage('수정할게요');
     const emptyInputs = { ...initialInputs };
-    setSelectedGoals([]);
     setUserInputs(emptyInputs);
     setTimeout(() => addBotMessage('energy', emptyInputs), 500);
   }, [addUserMessage, addBotMessage]);
@@ -340,7 +407,6 @@ export function useChat() {
     setCurrentStep('energy');
     setUserInputs(emptyInputs);
     setRecommendations([]);
-    setSelectedGoals([]);
   }, []);
 
   return {
@@ -349,16 +415,18 @@ export function useChat() {
     userInputs,
     isTyping,
     recommendations,
-    selectedGoals,
     scrollRef,
     energyOptions: ENERGY_OPTIONS,
     moodOptions: MOOD_OPTIONS,
     goalOptions: GOAL_OPTIONS,
+    timeOptions: TIME_OPTIONS,
+    environmentOptions: ENVIRONMENT_OPTIONS,
+    budgetOptions: BUDGET_OPTIONS,
+    companionOptions: COMPANION_OPTIONS,
     handleEnergySelect,
     handleTimeEnvironmentSubmit,
     handleMoodSelect,
     handleGoalSelect,
-    handleGoalConfirm,
     handleConstraintsSubmit,
     handleConfirm,
     handleEdit,
