@@ -1,4 +1,5 @@
-import { Sparkles, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
+import appIcon from '@/assets/app-icon.png';
 
 interface ChatHeaderProps {
   onReset: () => void;
@@ -9,8 +10,8 @@ export function ChatHeader({ onReset }: ChatHeaderProps) {
     <header className="sticky top-0 z-10 bg-gradient-to-r from-primary/5 via-background to-accent/5 backdrop-blur-lg border-b border-border/30">
       <div className="flex items-center justify-between px-4 py-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center shadow-soft">
-            <Sparkles className="w-5 h-5 text-primary" />
+          <div className="w-11 h-11 rounded-xl overflow-hidden shadow-soft">
+            <img src={appIcon} alt="오늘 뭐하지? 아이콘" className="w-full h-full object-cover" />
           </div>
           <div>
             <h1 className="font-bold text-foreground text-lg">오늘 뭐하지?</h1>
