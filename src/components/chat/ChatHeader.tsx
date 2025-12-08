@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react';
-import appIcon from '@/assets/app-icon.png';
+import appIcon from '@/assets/app-icon-transparent.png';
 
 interface ChatHeaderProps {
   onReset: () => void;
