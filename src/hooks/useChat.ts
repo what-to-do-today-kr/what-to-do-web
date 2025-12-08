@@ -1,8 +1,8 @@
 import { useState, useCallback, useRef } from 'react';
-import { 
-  Message, ConversationStep, UserInputs, QuickReplyOption, 
-  ActivityRecommendation, MoodType, GoalType, 
-  TimeType, EnvironmentType, BudgetType, CompanionType 
+import {
+  Message, ConversationStep, UserInputs, QuickReplyOption,
+  ActivityRecommendation, MoodType, GoalType,
+  TimeType, EnvironmentType, BudgetType, CompanionType
 } from '@/types/chat';
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
@@ -115,43 +115,43 @@ const companionLabels: Record<string, string> = {
 const getBotMessage = (step: ConversationStep, inputs: UserInputs): string => {
   switch (step) {
     case 'greeting':
-      return '안녕하세요! 저는 당신의 여가 시간을 도와드릴 심리 기반 활동 큐레이터예요 🌟\n\n오늘 자유 시간에 뭘 해야 할지 고민되시나요?\n\n**딱 5가지 질문**에만 답해주시면, 꼭 맞는 **활동 3가지**를 추천해드릴게요!';
-    
+      return '안녕하세요! 저는 당신의 여가 시간을 도와드릴 심리 기반 활동 큐레이터예요 🌟\n\n오늘 자유 시간에 뭘 해야 할지 고민되시나요?\n\n딱 5가지 질문에만 답해주시면, 꼭 맞는 활동 3가지를 추천해드릴게요!';
+
     case 'energy':
-      return '첫 번째 질문이에요 💪\n\n지금 활동에 투자할 수 있는 **신체적/정신적 에너지**는 어느 정도인가요?';
-    
+      return '첫 번째 질문이에요 💪\n\n지금 활동에 투자할 수 있는 신체적/정신적 에너지는 어느 정도인가요?';
+
     case 'time-environment':
       const energyLevel = inputs.energyLevel || 3;
       const energyText = energyLabels[energyLevel];
-      const energyComment = energyLevel <= 2 
-        ? '정신적 자원을 아껴야겠네요.' 
-        : energyLevel >= 4 
-          ? '에너지가 충분하시네요!' 
+      const energyComment = energyLevel <= 2
+        ? '정신적 자원을 아껴야겠네요.'
+        : energyLevel >= 4
+          ? '에너지가 충분하시네요!'
           : '적당한 에너지 수준이네요.';
-      return `에너지 **${energyLevel}점(${energyText})**이시군요. ${energyComment}\n\n두 번째 질문입니다 ⏰\n활동에 투자할 수 있는 **시간**과 **현재 환경**을 각각 선택해주세요.`;
-    
+      return `에너지 ${energyLevel}점(${energyText})이시군요. ${energyComment}\n\n두 번째 질문입니다 ⏰\n활동에 투자할 수 있는 시간과 현재 환경을 각각 선택해주세요.`;
+
     case 'mood':
       const timeText = inputs.timeEnvironment ? timeLabels[inputs.timeEnvironment.time] : '';
       const envText = inputs.timeEnvironment ? environmentLabels[inputs.timeEnvironment.environment] : '';
-      return `**${timeText}**, **${envText}**에서 활동하시는군요!\n\n세 번째 질문이에요 🎭\n지금의 **지배적인 기분**은 무엇인가요?`;
-    
+      return `${timeText}, ${envText}에서 활동하시는군요!\n\n세 번째 질문이에요 🎭\n지금의 지배적인 기분은 무엇인가요?`;
+
     case 'goal':
       const moodText = inputs.currentMood ? moodLabels[inputs.currentMood] : '';
-      return `${moodText} 기분이시군요.\n\n거의 다 왔어요! 네 번째 질문입니다 🎯\n오늘 활동을 통해 얻고 싶은 **만족감의 종류**를 하나 선택해주세요.`;
-    
+      return `${moodText} 기분이시군요.\n\n거의 다 왔어요! 네 번째 질문입니다 🎯\n오늘 활동을 통해 얻고 싶은 만족감의 종류를 하나 선택해주세요.`;
+
     case 'constraints':
       const goalText = inputs.activityGoal ? goalLabels[inputs.activityGoal] : '';
-      return `**${goalText}**을(를) 원하시는군요!\n\n마지막 질문이에요! 🎉\n오늘 활동의 **예산**과 **함께할 사람**을 각각 선택해주세요.`;
-    
+      return `${goalText}을(를) 원하시는군요!\n\n마지막 질문이에요! 🎉\n오늘 활동의 예산과 함께할 사람을 각각 선택해주세요.`;
+
     case 'confirmation':
       return '입력하신 정보를 확인해주세요!';
-    
+
     case 'loading':
       return '잠시만 기다려주세요... 당신에게 딱 맞는 활동을 찾고 있어요! ✨';
-    
+
     case 'results':
       return '당신의 상태에 맞춘 활동 3가지를 추천드려요! 🎁';
-    
+
     default:
       return '';
   }
@@ -160,7 +160,7 @@ const getBotMessage = (step: ConversationStep, inputs: UserInputs): string => {
 // Mock recommendations for demo
 const getMockRecommendations = (inputs: UserInputs): ActivityRecommendation[] => {
   const recommendations: ActivityRecommendation[] = [];
-  
+
   if (inputs.energyLevel && inputs.energyLevel <= 2) {
     recommendations.push({
       id: 1,
@@ -313,12 +313,12 @@ export function useChat() {
     const timeText = timeLabels[time];
     const envText = environmentLabels[environment];
     addUserMessage(`${timeText}, ${envText}`);
-    const newInputs = { 
-      ...userInputs, 
-      timeEnvironment: { 
-        time: time as TimeType, 
-        environment: environment as EnvironmentType 
-      } 
+    const newInputs = {
+      ...userInputs,
+      timeEnvironment: {
+        time: time as TimeType,
+        environment: environment as EnvironmentType
+      }
     };
     setUserInputs(newInputs);
     setTimeout(() => addBotMessage('mood', newInputs), 500);
@@ -345,12 +345,12 @@ export function useChat() {
     const budgetText = budgetLabels[budget];
     const companionText = companionLabels[companion];
     addUserMessage(`${budgetText}, ${companionText}`);
-    const newInputs = { 
-      ...userInputs, 
-      constraints: { 
-        budget: budget as BudgetType, 
-        companion: companion as CompanionType 
-      } 
+    const newInputs = {
+      ...userInputs,
+      constraints: {
+        budget: budget as BudgetType,
+        companion: companion as CompanionType
+      }
     };
     setUserInputs(newInputs);
     setTimeout(() => {
@@ -363,7 +363,7 @@ export function useChat() {
     addUserMessage('네, 맞아요!');
     setCurrentStep('loading');
     scrollToBottom();
-    
+
     setTimeout(() => {
       const recs = getMockRecommendations(userInputs);
       setRecommendations(recs);
